@@ -1,0 +1,45 @@
+model:
+  type: openai   # openai | ollama | hf
+  name: gpt-4o-mini
+  temperature: 0.3
+  openai:
+    api_key: ""
+    api_key_env: OPENAI_API_KEY
+  ollama:
+    base_url: http://localhost:11434
+    model: gpt-oss:120b-cloud
+  hf:
+    model_id: mistralai/Mistral-7B-Instruct-v0.2
+    token: ""
+
+create_data:
+  book_type: vhnt
+  pdf_folder: D:/AIBuddy/data/vhnt
+  output_folder: ./output/create_data
+  model_name: gpt-4o-mini
+  number_questions: 5
+  dup_threshold: 0.9
+  max_chars_per_pdf: 6000
+
+data:
+  input: ./output/create_data/data_eval_vhnt.json
+  output: ./output/inference
+  sleep: 0.5
+
+prompt:
+  template: |
+    Ban la mot giao vien day hoc sinh. Hay doc cau hoi sau va tra loi ngan gon, de hieu.
+
+    Cau hoi: "{question}"
+
+    Yeu cau:
+    - Tra loi bang tieng Viet.
+    - Khong them loi mo dau.
+    - Neu co the, tra ve JSON: { "answer": "..." }
+
+eval:
+  input_eval: ./output/inference/data_eval_response_openai_gpt-4o-mini.json
+  output_eval: ./output/metrics/metrics_gpt-4o-mini.json
+  llm_grader: gpt-4o-mini
+  cosine_model: sentence-transformers/all-MiniLM-L6-v2
+  bertscore_model: bert-base-multilingual-cased
